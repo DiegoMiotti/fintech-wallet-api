@@ -1,4 +1,6 @@
 package com.diego.wallet.domain;
 
-public class EntryType {
+public enum EntryType {
+    DEBIT,
+    CREDIT
 }
