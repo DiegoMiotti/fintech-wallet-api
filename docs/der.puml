@@ -1,0 +1,72 @@
+@startuml fintech-wallet-der
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+
+entity "users" as users {
+  *id : BIGINT <<PK>>
+  --
+  *email : VARCHAR(255) <<UQ>>
+  *password_hash : VARCHAR(255)
+  *full_name : VARCHAR(150)
+  *role : VARCHAR(20)
+  *active : BOOLEAN
+  *created_at : TIMESTAMPTZ
+}
+
+entity "wallets" as wallets {
+  *id : BIGINT <<PK>>
+  --
+  *user_id : BIGINT <<FK>>
+  *cvu : CHAR(22) <<UQ>>
+  alias : VARCHAR(60) <<UQ>>
+  *currency : VARCHAR(3)
+  *balance : NUMERIC(19,4)
+  *status : VARCHAR(20)
+  *created_at : TIMESTAMPTZ
+  *updated_at : TIMESTAMPTZ
+}
+
+entity "account_limits" as limits {
+  *id : BIGINT <<PK>>
+  --
+  *wallet_id : BIGINT <<FK, UQ>>
+  *daily_limit : NUMERIC(19,4)
+  single_tx_limit : NUMERIC(19,4)
+  *used_today : NUMERIC(19,4)
+  *limit_date : DATE
+}
+
+entity "transfers" as transfers {
+  *id : BIGINT <<PK>>
+  --
+  *idempotency_key : VARCHAR(100) <<UQ>>
+  *source_wallet_id : BIGINT <<FK>>
+  *destination_wallet_id : BIGINT <<FK>>
+  *amount : NUMERIC(19,4)
+  *currency : VARCHAR(3)
+  *status : VARCHAR(20)
+  failure_reason : VARCHAR(255)
+  *created_at : TIMESTAMPTZ
+  *updated_at : TIMESTAMPTZ
+}
+
+entity "ledger_entries" as ledger {
+  *id : BIGINT <<PK>>
+  --
+  *transfer_id : BIGINT <<FK>>
+  *wallet_id : BIGINT <<FK>>
+  *entry_type : VARCHAR(10)
+  *amount : NUMERIC(19,4)
+  *balance_after : NUMERIC(19,4)
+  *created_at : TIMESTAMPTZ
+}
+
+users ||--o{ wallets : "posee"
+wallets ||--o| limits : "tiene"
+wallets ||--o{ transfers : "envía (source)"
+wallets ||--o{ transfers : "recibe (destination)"
+transfers ||--o{ ledger : "genera (DEBIT + CREDIT)"
+wallets ||--o{ ledger : "registra"
+
+@enduml
