@@ -68,15 +68,13 @@ public class Transfer {
         transitionTo(TransferStatus.REVERSED);
     }
 
-    private void transitionTo(TransferStatus nextStatus) {
-        if (!this.status.canTransitionTo(nextStatus)) {
-            throw new IllegalStateException(
-                    "Transición inválida de " + this.status + " a " + nextStatus
-            );
-        }
-        this.status = nextStatus;
-        this.updatedAt = Instant.now();
+private void transitionTo(TransferStatus nextStatus) {
+    if (!this.status.canTransitionTo(nextStatus)) {
+        throw new InvalidTransferStateException(this.status, nextStatus);
     }
+    this.status = nextStatus;
+    this.updatedAt = Instant.now();
+}
 
     public Long getId() { return id; }
     public String getIdempotencyKey() { return idempotencyKey; }

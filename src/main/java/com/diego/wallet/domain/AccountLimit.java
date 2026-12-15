@@ -42,18 +42,16 @@ public class AccountLimit {
         return this.usedToday.add(amount).compareTo(this.dailyLimit) <= 0;
     }
 
-    public void registerUsage(BigDecimal amount, LocalDate today) {
-        validatePositiveAmount(amount);
-        resetIfNewDay(today);
+public void registerUsage(BigDecimal amount, LocalDate today) {
+    validatePositiveAmount(amount);
+    resetIfNewDay(today);
 
-        BigDecimal projectedUsage = this.usedToday.add(amount);
-        if (projectedUsage.compareTo(this.dailyLimit) > 0) {
-            throw new IllegalStateException(
-                    "Límite diario excedido. Disponible hoy: " + getRemainingToday(today)
-            );
-        }
-        this.usedToday = projectedUsage;
+    BigDecimal projectedUsage = this.usedToday.add(amount);
+    if (projectedUsage.compareTo(this.dailyLimit) > 0) {
+        throw new DailyLimitExceededException(amount, getRemainingToday(today));
     }
+    this.usedToday = projectedUsage;
+}
 
     public BigDecimal getRemainingToday(LocalDate today) {
         resetIfNewDay(today);
